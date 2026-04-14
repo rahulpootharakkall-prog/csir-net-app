@@ -1,0 +1,159 @@
+<script>
+// ── Static Questions (WORKS ON GITHUB) ─────────────────────
+const staticQuestions = [
+  {
+    topic: "Reasoning",
+    question: "If 2 + 3 = 13, 3 + 4 = 25, then 4 + 5 = ?",
+    options: ["A. 41", "B. 39", "C. 37", "D. 45"],
+    correct: 0,
+    explanation: "Pattern: a² + b² → 4² + 5² = 16 + 25 = 41"
+  },
+  {
+    topic: "Percentage",
+    question: "What is 20% of 150?",
+    options: ["A. 20", "B. 25", "C. 30", "D. 35"],
+    correct: 2,
+    explanation: "20% of 150 = (20/100) × 150 = 30"
+  },
+  {
+    topic: "Series",
+    question: "Find next number: 2, 6, 12, 20, ?",
+    options: ["A. 28", "B. 30", "C. 32", "D. 36"],
+    correct: 1,
+    explanation: "Pattern: n(n+1) → 5×6 = 30"
+  },
+  {
+    topic: "Speed",
+    question: "If a car travels 60 km in 2 hours, speed = ?",
+    options: ["A. 20", "B. 25", "C. 30", "D. 35"],
+    correct: 2,
+    explanation: "Speed = Distance / Time = 60/2 = 30 km/h"
+  },
+  {
+    topic: "Logic",
+    question: "All cats are animals. Some animals are black. Which is true?",
+    options: [
+      "A. All cats are black",
+      "B. Some cats may be black",
+      "C. No cats are black",
+      "D. None"
+    ],
+    correct: 1,
+    explanation: "Since some animals are black, cats (being animals) may be black."
+  }
+];
+
+// ── State ────────────────────────────────────────────────
+let questions = [];
+let current = 0;
+let score = { correct: 0, wrong: 0 };
+let totalQs = 0;
+
+// ── Start Session ────────────────────────────────────────
+function startSession() {
+  questions = [...staticQuestions];
+  totalQs = questions.length;
+  current = 0;
+  score = { correct: 0, wrong: 0 };
+
+  document.getElementById('configPanel').style.display = 'none';
+  document.getElementById('questionCard').style.display = 'block';
+  document.getElementById('bottomRow').style.display = 'flex';
+  document.getElementById('scoreBar').style.display = 'flex';
+
+  renderQuestion();
+  updateScore();
+}
+
+// ── Render Question ──────────────────────────────────────
+function renderQuestion() {
+  const q = questions[current];
+
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('qCounter').textContent =
+    `Q ${current + 1} / ${totalQs}`;
+  document.getElementById('qText').textContent = q.question;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${opt[0]}</span><span>${opt.slice(3)}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('explanationBox').style.display = 'none';
+  document.getElementById('nextBtn').disabled = true;
+}
+
+// ── Select Answer ────────────────────────────────────────
+function selectAnswer(idx) {
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+
+  btns.forEach(b => b.disabled = true);
+
+  if (idx === q.correct) {
+    btns[idx].classList.add('correct');
+    score.correct++;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.correct].classList.add('correct');
+    score.wrong++;
+  }
+
+  document.getElementById('nextBtn').disabled = false;
+  updateScore();
+
+  // Show explanation
+  document.getElementById('explanationBox').style.display = 'block';
+  document.getElementById('explanationText').textContent = q.explanation;
+}
+
+// ── Next Question ────────────────────────────────────────
+function nextQuestion() {
+  current++;
+  if (current >= totalQs) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ── Score Update ─────────────────────────────────────────
+function updateScore() {
+  const done = score.correct + score.wrong;
+
+  document.getElementById('sc_total').textContent = done;
+  document.getElementById('sc_correct').textContent = score.correct;
+  document.getElementById('sc_wrong').textContent = score.wrong;
+
+  const pct = Math.round((done / totalQs) * 100);
+  document.getElementById('sc_pct').textContent = pct + "% done";
+  document.getElementById('progressFill').style.width = pct + "%";
+}
+
+// ── Results ──────────────────────────────────────────────
+function showResults() {
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('bottomRow').style.display = 'none';
+
+  const total = score.correct + score.wrong;
+  const pct = Math.round((score.correct / total) * 100);
+
+  document.getElementById('res_pct').textContent = pct + "%";
+  document.getElementById('res_total').textContent = total;
+  document.getElementById('res_correct').textContent = score.correct;
+  document.getElementById('res_wrong').textContent = score.wrong;
+
+  document.getElementById('resultsPanel').style.display = 'block';
+}
+
+// ── Restart ──────────────────────────────────────────────
+function restartSession() {
+  location.reload();
+}
+</script>
